@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本株スイング売買シミュレーション</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:32px;border-bottom:1px solid #334155;padding-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#1e293b;border-radius:12px;padding:14px}
+.card .label{font-size:.8rem;color:#94a3b8}.card .value{font-size:1.35rem;font-weight:700;margin-top:4px}
+.pos{color:#4ade80}.neg{color:#f87171}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:6px 8px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap}
+.wrap{overflow-x:auto}
+.note{color:#94a3b8;font-size:.85rem;line-height:1.7}
+canvas{width:100%;height:220px;background:#1e293b;border-radius:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>日本株スイング売買シミュレーション</h1>
+<p class="note" id="meta">読み込み中…</p>
+<div class="cards" id="cards"></div>
+<h2>資産推移（バックテスト）</h2>
+<canvas id="chart" width="920" height="220"></canvas>
+<h2>直近シグナル</h2>
+<div class="wrap"><table id="signals"><thead><tr><th>日付</th><th>銘柄</th><th>スコア</th><th>理由</th></tr></thead><tbody></tbody></table></div>
+<h2>取引記録（負けも含む全件）</h2>
+<div class="wrap"><table id="trades"><thead><tr><th>買付日</th><th>銘柄</th><th>買値</th><th>決済日</th><th>売値</th><th>理由</th><th>損益</th></tr></thead><tbody></tbody></table></div>
+<h2>ルールと注意</h2>
+<p class="note">
+対象は日本株主要30銘柄、スイング（数日〜数週間）、日足ベース。移動平均（5/25/75日）、RSI、MACD、出来高からスコアを付け、5点以上でシグナル。
+資金10万円、1銘柄最大3万円、同時保有最大3銘柄、シグナル翌営業日の寄り付きで買った想定、利確+10%・損切り-5%・最大10営業日で決済、手数料往復約0.1%を差し引いています。
+金額指定（単元未満株）前提のシミュレーションであり、実際の運用成績ではありません。過去の成績は将来の成果を保証しません。投資判断は自己責任でお願いします。
+</p>
+</main>
+<script>
+fetch('data.json').then(r=>r.json()).then(d=>{
+  document.getElementById('meta').textContent=`期間 ${d.period[0]} 〜 ${d.period[1]} / 更新 ${d.generated.slice(0,16).replace('T',' ')}`;
+  const cards=[
+    ['初期資金','¥'+d.initial.toLocaleString(),''],
+    ['最終資産','¥'+d.final.toLocaleString(),d.return_pct>=0?'pos':'neg'],
+    ['リターン',(d.return_pct>=0?'+':'')+d.return_pct+'%',d.return_pct>=0?'pos':'neg'],
+    ['取引数',d.trades+'回',''],
+    ['勝率',d.win_rate+'%（'+d.wins+'勝）',''],
+    ['最大ドローダウン',d.max_drawdown_pct+'%','neg'],
+  ];
+  document.getElementById('cards').innerHTML=cards.map(c=>`<div class="card"><div class="label">${c[0]}</div><div class="value ${c[2]}">${c[1]}</div></div>`).join('');
+  const cv=document.getElementById('chart'),ctx=cv.getContext('2d');
+  const eq=d.equity.map(e=>e.equity),min=Math.min(...eq)*0.98,max=Math.max(...eq)*1.02;
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.beginPath();
+  eq.forEach((v,i)=>{const x=i/(eq.length-1)*900+10,y=210-(v-min)/(max-min)*200;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.stroke();
+  document.querySelector('#signals tbody').innerHTML=d.latest_signals.map(s=>`<tr><td>${s.date}</td><td>${s.code} ${s.name}</td><td>${s.score}/6</td><td style="white-space:normal">${s.reasons.join('、')}</td></tr>`).join('');
+  document.querySelector('#trades tbody').innerHTML=d.trade_list.slice().reverse().map(t=>`<tr><td>${t.entry_date}</td><td>${t.code} ${t.name}</td><td>${t.entry_price}</td><td>${t.exit_date}</td><td>${t.exit_price}</td><td>${t.reason}</td><td class="${t.pnl>=0?'pos':'neg'}">${t.pnl>=0?'+':''}¥${t.pnl.toLocaleString()}（${t.pnl_pct}%）</td></tr>`).join('');
+});
+</script>
+</body>
+</html>
