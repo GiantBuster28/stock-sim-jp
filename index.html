@@ -40,7 +40,7 @@ canvas{width:100%;height:220px;background:#1e293b;border-radius:12px}
 </main>
 <script>
 fetch('data.json').then(r=>r.json()).then(d=>{
-  document.getElementById('meta').textContent=`期間 ${d.period[0]} 〜 ${d.period[1]} / 更新 ${d.generated.slice(0,16).replace('T',' ')}`;
+  const gen=new Date(d.generated.endsWith('Z')||d.generated.includes('+')?d.generated:d.generated+'Z');document.getElementById('meta').textContent=`期間 ${d.period[0]} 〜 ${d.period[1]} / 更新 ${gen.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false})}（日本時間）`;
   const cards=[
     ['初期資金','¥'+d.initial.toLocaleString(),''],
     ['最終資産','¥'+d.final.toLocaleString(),d.return_pct>=0?'pos':'neg'],
