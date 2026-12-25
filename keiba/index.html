@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中央競馬 重賞自動予想</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:32px;border-bottom:1px solid #334155;padding-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#1e293b;border-radius:12px;padding:14px}
+.card .label{font-size:.8rem;color:#94a3b8}.card .value{font-size:1.35rem;font-weight:700;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid #1e293b;text-align:left}
+.note{color:#94a3b8;font-size:.85rem;line-height:1.7}
+a{color:#38bdf8}
+</style>
+</head>
+<body>
+<main>
+<h1>中央競馬 重賞自動予想</h1>
+<p class="note">重賞（G1〜G3）だけを対象に、オッズを使わず過去成績ベースのスコアで印を付け、馬連・ワイド中心に1レース3,000円の買い目を公開します。結果は外れも含めて全レース記録し、的中率と回収率を公開します。</p>
+<div class="cards">
+<div class="card"><div class="label">対象レース数</div><div class="value" id="races">-</div></div>
+<div class="card"><div class="label">的中率</div><div class="value" id="hit">-</div></div>
+<div class="card"><div class="label">回収率</div><div class="value" id="roi">-</div></div>
+<div class="card"><div class="label">収支</div><div class="value" id="pnl">-</div></div>
+</div>
+<h2>直近の予想</h2>
+<div id="latest"></div>
+<h2>実績</h2>
+<div id="history"></div>
+<p class="note">関連：<a href="../">日本株スイング売買シミュレーション</a></p>
+<p class="note">予想の的中は保証されません。馬券の購入は自己責任でお願いします。</p>
+</main>
+<script>
+fetch('data.json').then(r=>r.json()).then(d=>{
+  document.getElementById('races').textContent=d.summary.races+'レース';
+  document.getElementById('hit').textContent=d.summary.hit_rate;
+  document.getElementById('roi').textContent=d.summary.roi;
+  document.getElementById('pnl').textContent=d.summary.pnl;
+  const r=d.races[d.races.length-1];
+  document.getElementById('latest').innerHTML=`<p><strong>${r.date} ${r.name}</strong>（${r.course}）</p>`+
+    '<table><tr><th>印</th><th>馬番</th><th>馬名</th><th>理由</th></tr>'+
+    r.marks.map(m=>`<tr><td>${m.mark}</td><td>${m.number}</td><td>${m.name}</td><td>${m.reason}</td></tr>`).join('')+'</table>'+
+    `<p class="note">買い目：${r.bets}</p>`;
+  document.getElementById('history').innerHTML='<table><tr><th>日付</th><th>レース</th><th>結果</th><th>収支</th></tr>'+
+    d.races.map(x=>`<tr><td>${x.date}</td><td>${x.name}</td><td>${x.result||'未確定'}</td><td>${x.pnl||'-'}</td></tr>`).join('')+'</table>';
+});
+</script>
+</body>
+</html>
