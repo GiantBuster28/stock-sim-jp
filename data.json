@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-25T13:24:41.006433",
+ "generated": "2026-12-25T09:04:29.785400",
  "period": [
   "2024-12-25",
   "2026-12-25"
  ],
  "initial": 100000,
- "final": 147623,
- "return_pct": 47.62,
+ "final": 147827,
+ "return_pct": 47.83,
  "trades": 181,
  "wins": 88,
  "win_rate": 48.6,
@@ -2513,10 +2513,10 @@
    "score": 5,
    "signal_date": "2026-12-15",
    "exit_date": "2026-12-25",
-   "exit_price": 1869.0,
+   "exit_price": 1870.0,
    "reason": "期間終了で決済",
-   "pnl": 609,
-   "pnl_pct": 2.03
+   "pnl": 625,
+   "pnl_pct": 2.08
   },
   {
    "code": "9432",
@@ -2527,10 +2527,10 @@
    "score": 5,
    "signal_date": "2026-12-18",
    "exit_date": "2026-12-25",
-   "exit_price": 182.0,
+   "exit_price": 182.5,
    "reason": "期間終了で決済",
-   "pnl": 921,
-   "pnl_pct": 3.07
+   "pnl": 1006,
+   "pnl_pct": 3.35
   },
   {
    "code": "6501",
@@ -2541,10 +2541,10 @@
    "score": 5,
    "signal_date": "2026-12-18",
    "exit_date": "2026-12-25",
-   "exit_price": 5877.0,
+   "exit_price": 5897.0,
    "reason": "期間終了で決済",
-   "pnl": 238,
-   "pnl_pct": 0.79
+   "pnl": 340,
+   "pnl_pct": 1.13
   }
  ],
  "equity": [
@@ -2938,7 +2938,7 @@
   },
   {
    "date": "2026-12-25",
-   "equity": 147669
+   "equity": 147873
   }
  ],
  "latest_signals": [
