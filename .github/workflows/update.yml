@@ -1,7 +1,7 @@
 name: Update simulation data
 on:
   schedule:
-    - cron: "30 7 * * 1-5"
+    - cron: "37 7 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: write
